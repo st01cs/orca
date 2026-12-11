@@ -64,7 +64,12 @@ function ChatRowComponent({
   const reduceMotion = useReduceMotion()
   const { chat, foldable, open, trailing } = facts
   const now = useNow(30_000, trailing?.kind === 'time')
-  const title = chat.origin === 'home' ? t('bots.chats.home', 'Home Chat') : chat.title
+  const title =
+    chat.origin === 'home'
+      ? t('bots.chats.home', 'Home Chat')
+      : chat.origin === 'feishu'
+        ? `${t('bots.chats.kindFeishu', 'Feishu chat')} · ${chat.title}`
+        : chat.title
   const label = useMobileBotChatLabel(chat, title)
   const text =
     trailing?.kind === 'summary'

@@ -244,6 +244,9 @@ export function connectorRows(input: ConnectorRowsInput): ReactNode[] {
         }
         break
       }
+      case 'feishu':
+        rows.push(<ListRow key={entry.key} title={title} />)
+        break
       case 'google':
         rows.push(
           <ListRow

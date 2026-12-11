@@ -37,6 +37,7 @@ const ORIGINS = hostUnionArms<BotChatOrigin>({
   slack: true,
   linear: true,
   github: true,
+  feishu: true,
   automation: true,
   side: true
 })

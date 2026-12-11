@@ -4,8 +4,9 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import type { ComponentType } from 'react'
+import { useEffect, useState, type ComponentType } from 'react'
 import { Webhook } from 'lucide-react'
+import { FeishuIcon } from '../icons/FeishuIcon'
 import { translate } from '@/i18n/i18n'
 import { useBotDiscord } from '@/lib/bot-discord-state'
 import { useBotGitHub } from '@/lib/bot-github-state'
@@ -22,9 +23,12 @@ import { GoogleIcon } from '../icons/GoogleIcon'
 import { LinearIcon } from '../icons/LinearIcon'
 import { SlackIcon } from '../icons/SlackIcon'
 import { useWebhooksConnector } from './webhooks/use-webhooks-connector'
+import { botHostTarget } from '@/lib/bot-hosts'
+import { useSharedBotHostOf } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 
 export type BotConnector = {
-  id: 'slack' | 'discord' | 'google' | 'linear' | 'github' | 'webhooks'
+  id: 'slack' | 'discord' | 'feishu' | 'google' | 'linear' | 'github' | 'webhooks'
   label: string
   Icon: ComponentType<{ className?: string }>
   /** False shows the connector as "Coming soon"; see useBotConnectorAvailable for Linear and GitHub. */
@@ -37,6 +41,15 @@ export type BotConnector = {
 export const BOT_CONNECTORS: readonly BotConnector[] = [
   { id: 'slack', label: 'Slack', Icon: SlackIcon, available: true, add: 'link' },
   { id: 'discord', label: 'Discord', Icon: DiscordIcon, available: true, add: 'link' },
+  {
+    id: 'feishu',
+    get label() {
+      return translate('bots.feishu.name', 'Feishu')
+    },
+    Icon: FeishuIcon,
+    available: true,
+    add: 'link'
+  },
   { id: 'google', label: 'Google', Icon: GoogleIcon, available: true, add: 'link' },
   { id: 'linear', label: 'Linear', Icon: LinearIcon, available: true, add: 'link' },
   { id: 'github', label: 'GitHub', Icon: GitHubIcon, available: true, add: 'link' },
@@ -97,6 +110,7 @@ export function useBotConnectorState(bot: Bot): {
 } {
   const accountAvailable = useBotConnectorAvailable(bot.hostId)
   const webhooks = useWebhooksConnector(bot)
+  const feishu = useFeishuConnector(bot)
   // Slack, Linear and GitHub set up on the bot's host; an older one can't from here.
   const setUpHere = useBotHostHas(bot.hostId, BOTS_CONNECTORS_RUNTIME_CAPABILITY)
   return {
@@ -106,8 +120,58 @@ export function useBotConnectorState(bot: Bot): {
         ? webhooks !== null
         : accountAvailable(connector) && (setUpHere || connector.id === 'google'),
     added: (connector) =>
-      connector.id === 'webhooks' ? webhooks === 'added' : connectorAdded(bot, connector.id)
+      connector.id === 'webhooks'
+        ? webhooks === 'added'
+        : connector.id === 'feishu'
+          ? feishu === 'added'
+          : connectorAdded(bot, connector.id)
   }
+}
+
+export function useFeishuConnector(bot: Bot | null): 'loading' | 'added' | 'absent' {
+  const shared = useSharedBotHostOf(bot?.hostId ?? LOCAL_EXECUTION_HOST_ID)
+  const [result, setResult] = useState<{ key: string; added: boolean } | null>(null)
+  const botId = bot?.id
+  const hostId = bot?.hostId
+  const key = botId && hostId && !shared ? `${hostId}:${botId}` : null
+  useEffect(() => {
+    if (!botId || !hostId || !key) {
+      return
+    }
+    let live = true
+    const requests = { generation: 0 }
+    const refresh = () => {
+      const current = requests.generation + 1
+      requests.generation = current
+      void callRuntimeRpc<{ appId?: string }>(botHostTarget(hostId), 'bots.feishu.state', {
+        botId
+      }).then(
+        (state) => {
+          if (live && current === requests.generation) {
+            setResult({ key, added: Boolean(state.appId) })
+          }
+        },
+        () => {
+          if (live && current === requests.generation) {
+            setResult((previous) => (previous?.key === key ? previous : { key, added: false }))
+          }
+        }
+      )
+    }
+    refresh()
+    window.addEventListener('feishu-connection-changed', refresh)
+    return () => {
+      live = false
+      window.removeEventListener('feishu-connection-changed', refresh)
+    }
+  }, [botId, hostId, key])
+  if (!key) {
+    return 'absent'
+  }
+  if (result?.key !== key) {
+    return 'loading'
+  }
+  return result.added ? 'added' : 'absent'
 }
 
 function cloudHasIt(status: 'loading' | 'off' | 'ready' | 'failed'): boolean {

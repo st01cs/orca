@@ -168,7 +168,7 @@ function sendConnectorTurn(
       },
       operationId: createStructuredAgentSessionOperationId(randomUUID),
       expectedRuntimeFence: fence,
-      delivery: 'now',
+      delivery: link.source === 'feishu' && link.bot?.kind === 'bot-chat' ? 'queue' : 'now',
       personsMessage: true,
       // Runs synchronously at admission, so a disable cannot interleave before the send.
       beforeRun: () => {

@@ -264,7 +264,11 @@ function olderRowView(chatView: BotSidebarChatView<Worktree>): BotSidebarChatVie
 }
 
 function chatTitle(t: ReturnType<typeof useTranslate>, chat: BotChatTreeChat): string {
-  return chat.origin === 'home' ? t('bots.chats.home', 'Home Chat') : chat.title
+  return chat.origin === 'home'
+    ? t('bots.chats.home', 'Home Chat')
+    : chat.origin === 'feishu'
+      ? `${t('bots.feishu.name', 'Feishu')} · ${chat.title}`
+      : chat.title
 }
 
 function trailingText(

@@ -11,12 +11,14 @@ import { LinearIcon } from '../icons/LinearIcon'
 import { usageLimitStopTip } from './BotUsageLimitMark'
 import type { BotUsageLimitStop } from './use-bot-usage-limit-stops'
 import { SlackIcon } from '../icons/SlackIcon'
+import { FeishuIcon } from '../icons/FeishuIcon'
 
 const ORIGIN_ICONS = {
   home: House,
   slack: SlackIcon,
   linear: LinearIcon,
   github: GitHubIcon,
+  feishu: FeishuIcon,
   automation: CalendarClock,
   side: MessageSquare
 } as const
@@ -37,6 +39,8 @@ function useChatKindLabel({ origin, homeOf }: ChatKind): string {
       return t('bots.chats.kindLinear', 'Linear issue')
     case 'github':
       return t('bots.chats.kindGithub', 'GitHub thread')
+    case 'feishu':
+      return t('bots.chats.kindFeishu', 'Feishu chat')
     case 'automation':
       return t('bots.chats.kindAutomation', 'Automation run')
     case 'side':

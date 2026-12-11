@@ -30094,7 +30094,8 @@
       "add": "Add",
       "needYou_one": "{{count}} needs you",
       "needYou_other": "{{count}} need you",
-      "addAnotherServer": "Add another server"
+      "addAnotherServer": "Add another server",
+      "feishu": "Chat with the bot in Feishu."
     },
     "files": {
       "tab": "Files"
@@ -32067,7 +32068,8 @@
         "zapier": "Run actions in the apps you set up in Zapier",
         "granola": "Search meeting notes and transcripts",
         "intercom": "Search conversations, contacts and articles",
-        "discord": "Channels, threads, and direct messages"
+        "discord": "Channels, threads, and direct messages",
+        "feishu": "Direct messages and group mentions"
       },
       "mcp": {
         "adding": "Adding {{app}}…",
@@ -32356,6 +32358,7 @@
       "replying": "Replying…",
       "replyingState": "Replying",
       "kindSlack": "Slack thread",
+      "kindFeishu": "Feishu chat",
       "kindLinear": "Linear issue",
       "kindGithub": "GitHub thread",
       "kindAutomation": "Automation run",
@@ -33188,6 +33191,59 @@
         "one": "{{bots}} answers on Discord now. It stops until you sign in as @{{username}} again.",
         "many": "{{bots}} answer on Discord now. They stop until you sign in as @{{username}} again."
       }
+    },
+    "feishu": {
+      "name": "Feishu",
+      "configure": "Configure",
+      "state": {
+        "connecting": "Connecting",
+        "connected": "Connected",
+        "reconnecting": "Reconnecting",
+        "failed": "Failed",
+        "stopped": "Stopped"
+      },
+      "uncertainError": "A reply may not have been delivered and requires review.",
+      "homeConflict": "This Home is already bound to another Feishu private chat, or its previous binding is ambiguous.",
+      "deliveryFailed": "Feishu delivery failed. Check the bot and connection.",
+      "connectionFailed": "Could not connect to Feishu. Check the app credentials and configuration.",
+      "connectionError": "Could not connect to Feishu.",
+      "hostUnreachable": "Could not reach the bot host.",
+      "saveFailed": "Could not connect. Check the app credentials, bot capability, and host connection.",
+      "removeFailed": "Could not remove the connection.",
+      "retryFailed": "Could not retry the replies.",
+      "userAuth": {
+        "title": "Send as your Feishu user",
+        "description": "Authorize the Feishu user bound to this Home so Orca messages appear as that user in Feishu.",
+        "ready": "User authorized",
+        "expired": "Authorization expired. Sign in again.",
+        "unbound": "User not authorized",
+        "authorize": "Authorize Feishu user",
+        "remove": "Remove user authorization",
+        "startFailed": "Could not start Feishu device authorization.",
+        "removeFailed": "Could not remove Feishu user authorization.",
+        "scan": "Scan this code in Feishu, or open the authorization link.",
+        "qrAlt": "Feishu authorization QR code",
+        "cancel": "Cancel authorization",
+        "denied": "Feishu authorization was denied.",
+        "pollFailed": "Could not check Feishu authorization status.",
+        "cancelFailed": "Could not cancel Feishu authorization.",
+        "openFailed": "Could not open the authorization link.",
+        "code": "Verification code",
+        "openAgain": "Open authorization link"
+      },
+      "title": "Connect Feishu",
+      "instructions": "Create a Feishu enterprise app, enable its bot and grant message permissions. After connecting, select long connection in the Feishu console, subscribe to im.message.receive_v1, and publish the app.",
+      "appId": "App ID",
+      "appSecret": "App secret",
+      "allowedUsers": "Allowed user open IDs",
+      "allowedUsersHelp": "Enter one open ID per line. A Feishu administrator can obtain each user's open ID for this app using the contact API. Only these users can start the bot. In groups, they must mention it.",
+      "connection": "Connection: {{state}}",
+      "uncertainWarning": "Retrying uncertain replies can send duplicates. Check Feishu first.",
+      "retryUncertain": "Retry uncertain replies",
+      "disconnect": "Disconnect",
+      "saving": "Saving…",
+      "save": "Save",
+      "connect": "Connect"
     }
   },
   "plugins": {

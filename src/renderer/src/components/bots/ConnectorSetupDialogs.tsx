@@ -34,6 +34,11 @@ const GoogleHostChoiceDialog = lazy(() =>
     default: module.GoogleHostChoiceDialog
   }))
 )
+const BotFeishuSetupDialog = lazy(() =>
+  import('./feishu/BotFeishuSetupDialog').then((module) => ({
+    default: module.BotFeishuSetupDialog
+  }))
+)
 
 /** Each account connector's own setup, as Add connector opens it; `start` opens one. `workspace`:
  *  the org or workspace asked for, e.g. by a chat card. */
@@ -100,6 +105,12 @@ export function useConnectorSetup(bot: Bot): {
   }
   const dialogs = (
     <Suspense fallback={null}>
+      {setupOpen === 'feishu' ? (
+        <BotFeishuSetupDialog
+          bot={bot}
+          onOpenChange={(next) => setSetupOpen(next ? 'feishu' : null)}
+        />
+      ) : null}
       {setupOpen === 'linear' ? (
         <BotLinearSetupDialog
           bot={bot}

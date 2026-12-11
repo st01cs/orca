@@ -224,6 +224,7 @@ import {
   ConnectorConnectStart,
   ConnectorConnectWait
 } from './bots-connector-setup-params'
+import { BotFeishuAuthFlow, BotFeishuId, BotFeishuSave } from './bots-feishu-params'
 import { BotImportDoneCard, BotImportPlanCard, BotImportSources } from './bots-import-params'
 import {
   BotItemsAdd,
@@ -1462,6 +1463,14 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.discord.setDefaultBot': BotDiscordDefaultBot,
   'bots.discord.state': null,
   'bots.discord.unlink': BotDiscordUnlink,
+  'bots.feishu.remove': BotFeishuId,
+  'bots.feishu.retryUncertain': BotFeishuId,
+  'bots.feishu.save': BotFeishuSave,
+  'bots.feishu.state': BotFeishuId,
+  'bots.feishu.userAuth.begin': BotFeishuId,
+  'bots.feishu.userAuth.cancel': BotFeishuAuthFlow,
+  'bots.feishu.userAuth.remove': BotFeishuId,
+  'bots.feishu.userAuth.wait': BotFeishuAuthFlow,
   'bots.github.setDefaultBot': BotGitHubDefaultBot,
   'bots.github.state': null,
   'bots.github.unlink': BotGitHubUnlink,

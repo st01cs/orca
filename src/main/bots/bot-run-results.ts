@@ -1,3 +1,4 @@
+import { replyToCloudThread } from '../feishu/cloud-conversation-reply'
 // A bot automation run's result: when its turn ends, its last message goes to the bot's Chat, a channel, a Linear issue, or nowhere.
 import type { AgentMessageSource } from '../../shared/agent-session/journal/agent-session-message-source'
 import type {
@@ -314,9 +315,7 @@ export function runtimeBotRunResults(runtime: OrcaRuntimeService): BotRunResults
               { kind: 'status', text }
             ),
           replyInThread: (conversation, replyId, text, turnFor) =>
-            runtime
-              .getConnectorCloud()
-              ?.reply({ replyId, conversation, turnId: Date.now(), text, turnFor }) ?? null,
+            replyToCloudThread(runtime, conversation, replyId, text, turnFor),
           // The host delivers the run's own result: no request to verify.
           turnForOf: (sessionId) => botTurnFor(runtime, sessionId, 'host'),
           ...runtimeBotOwnerNotice(runtime)

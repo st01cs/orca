@@ -17,6 +17,15 @@ import {
   twoOfEach
 } from './bot-connectors-host-fixture'
 
+export const feishu = defineFixture({
+  width: 372,
+  setup: () => stub({ linearLinked: true, composio: false, feishu: true }),
+  render: () => <Panel bot={empty} />,
+  interact: async () => {
+    await settle(300)
+  }
+})
+
 export const list = defineFixture({
   width: 372,
   setup: () => stub({ linearLinked: true, composio: true }),

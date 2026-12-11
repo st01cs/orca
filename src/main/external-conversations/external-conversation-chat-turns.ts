@@ -291,10 +291,6 @@ export class ChatTurns {
       end.leave.settle()
       return endAdoptedTurn(end, this.deps.promptsAudience)
     }
-    // A turn begun in Orca never reached the conversation, so its end doesn't either.
-    if (shared && !heard && !persistedAdopted) {
-      return end.leave.settle()
-    }
     void news.readTurn().then(async (turn) => {
       const links = readOnce(() => this.toldLinks.next(paneKey, linked.link))
       // Mail finishing what its conversation asked (its workers' reports, another bot's answer to its
@@ -306,6 +302,10 @@ export class ChatTurns {
       const replied = await endRepliedTurn(end, turn, linked.link, links, fill, reportLink)
       if (replied === 'told') {
         return
+      }
+      // A queued connector turn can outlive the link that admitted it; fill its stamped replies first.
+      if (shared && !heard && !persistedAdopted) {
+        return end.leave.settle()
       }
       const words = originEnd.words(replied)
       if (!heard && !reported) {

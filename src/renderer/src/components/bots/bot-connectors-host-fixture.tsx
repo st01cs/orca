@@ -72,16 +72,13 @@ export const twoOfEach: Bot = {
 // Signed in to Vercel on Claude Code, then switched to Codex, whose CLI holds no sign-in for it.
 export const switchedToCodex: Bot = { ...base, id: 'bot-codex', agent: 'codex' }
 
-const notAnswered = async (): Promise<{ ok: false; error: string }> => ({
-  ok: false,
-  error: 'fixture'
-})
+const notAnswered = async () => ({ ok: false as const, error: 'fixture' })
 const neverReturns = (): Promise<never> => new Promise(() => {})
 
 export type StubOptions = {
   linearLinked: boolean
+  feishu?: boolean
   composio: boolean
-  /** The host's bots, listed and answered on every re-read; the shared five by default. */
   bots?: readonly Bot[]
   /** The key's state on each read of the status, the last one repeating. */
   keys?: ('ok' | 'rejected')[]
@@ -213,6 +210,7 @@ export function stub(options: StubOptions): void {
   })
   Reflect.set(window.api, 'shell', { ...window.api.shell, openUrl: async () => undefined })
   const answers: Record<string, () => unknown> = {
+    'bots.feishu.state': () => (options.feishu ? { appId: 'fixture-app', state: 'connected' } : {}),
     'google.status': () => ({
       client: null,
       accounts: [

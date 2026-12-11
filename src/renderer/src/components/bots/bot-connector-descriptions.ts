@@ -24,6 +24,8 @@ export function connectorDescription(id: BotConnectorId): string {
         'bots.connectors.discord',
         'Chat with the bot from Discord channels, threads, and direct messages.'
       )
+    case 'feishu':
+      return translate('bots.connectors.feishu', 'Chat with the bot in Feishu.')
     case 'google':
       return translate(
         'bots.connectors.google',

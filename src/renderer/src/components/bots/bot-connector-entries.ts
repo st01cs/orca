@@ -26,6 +26,7 @@ import { linearCardFace } from './linear/bot-linear-card-face'
 import { slackCardFace } from './slack/bot-slack-card-face'
 import { botConnectorTitleSeparator } from './bot-connector-titles'
 import { translate } from '@/i18n/i18n'
+import { useFeishuConnector } from './bot-connectors'
 
 export type {
   BotConnectorEntry,
@@ -35,6 +36,7 @@ export type {
 /** What the list is built from: the stores each connector's row reads. */
 export type BotConnectorSources = {
   slack: BotSlackView
+  feishu?: 'loading' | 'added' | 'absent'
   linear: BotLinearView
   discord?: BotDiscordView
   github: BotGitHubView
@@ -68,6 +70,7 @@ export function useBotConnectorInventory(
 ): BotConnectorInventory {
   const shown = bot !== null
   const slack = useBotSlack(bot)
+  const feishu = useFeishuConnector(bot)
   const hostId = bot?.hostId ?? ownBotHost().hostId
   const linear = useBotLinear(hostId, shown)
   const discord = useBotDiscord(hostId, shown)
@@ -84,6 +87,9 @@ export function useBotConnectorInventory(
       return EMPTY_INVENTORY
     }
     const unresolved: string[] = []
+    if (feishu === 'loading') {
+      unresolved.push('feishu')
+    }
     if (bot.google && google.status !== 'ready') {
       unresolved.push('google')
     }
@@ -99,12 +105,12 @@ export function useBotConnectorInventory(
     return {
       entries: botConnectorEntries(
         bot,
-        { slack, linear, discord, github, google, composio, tools },
+        { slack, feishu, linear, discord, github, google, composio, tools },
         t
       ),
       unresolved
     }
-  }, [bot, slack, linear, discord, github, google, composio, tools, t])
+  }, [bot, slack, feishu, linear, discord, github, google, composio, tools, t])
 }
 
 /** The list itself, from the bot and its sources. */
@@ -112,6 +118,7 @@ export function botConnectorEntries(
   bot: Bot,
   {
     slack,
+    feishu,
     linear,
     discord = { status: 'off' },
     github,
@@ -131,6 +138,7 @@ export function botConnectorEntries(
         updateNeeded: face.next === 'update'
       }
     },
+    feishu: feishu === 'added' ? { name: t('bots.feishu.name', 'Feishu') } : null,
     linearNeedsOwner: (workspace) =>
       linearCardFace(workspace, linear, null).status?.tone === 'attention',
     discordNeedsOwner: (server) =>

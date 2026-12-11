@@ -2,7 +2,7 @@
 import { useId } from 'react'
 import { View, type ViewStyle } from 'react-native'
 import { Circle, Defs, Mask, Rect } from 'react-native-svg'
-import { CalendarClock, House, MessageSquare } from 'lucide-react-native'
+import { CalendarClock, House, MessageCircle, MessageSquare } from 'lucide-react-native'
 import {
   AGENT_STATE_DOT_SIZE,
   AgentQuestionIcon,
@@ -106,6 +106,12 @@ function ChatIcon({ chat, badgeSize }: { chat: LeadingChat; badgeSize?: number }
           {defs}
         </CalendarClock>
       )
+    case 'feishu':
+      return (
+        <MessageCircle size={LUCIDE_SIZE} color={colors.textSecondary} mask={mask}>
+          {defs}
+        </MessageCircle>
+      )
     case 'side':
       return (
         <MessageSquare size={LUCIDE_SIZE} color={colors.textSecondary} mask={mask}>
@@ -127,9 +133,11 @@ export function useMobileBotChatLabel(chat: LeadingChat, title: string): string 
           ? t('bots.chats.kindLinear', 'Linear issue')
           : chat.origin === 'github'
             ? t('bots.chats.kindGithub', 'GitHub thread')
-            : chat.origin === 'automation'
-              ? t('bots.chats.kindAutomation', 'Automation run')
-              : t('bots.chats.kindSide', 'Side chat')
+            : chat.origin === 'feishu'
+              ? t('bots.chats.kindFeishu', 'Feishu chat')
+              : chat.origin === 'automation'
+                ? t('bots.chats.kindAutomation', 'Automation run')
+                : t('bots.chats.kindSide', 'Side chat')
   const state =
     chat.live === 'replying'
       ? t('bots.chats.replyingState', 'Replying')

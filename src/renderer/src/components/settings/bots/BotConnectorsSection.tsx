@@ -1,5 +1,8 @@
 import React from 'react'
 import { Plus } from 'lucide-react'
+import { BotConnectorRowFrame } from '@/components/bots/BotConnectorRow'
+import { FeishuIcon } from '@/components/icons/FeishuIcon'
+import { useConnectorSetup } from '@/components/bots/ConnectorSetupDialogs'
 import { AddConnectorButton } from '@/components/bots/AddConnectorButton'
 import { BotAppBrandLogo } from '@/components/bots/apps/BotAppBrandLogo'
 import { BotToolAppRow } from '@/components/bots/apps/BotToolAppRow'
@@ -35,25 +38,29 @@ import type { Bot } from '../../../../../shared/bot-types'
 /** One connector's row in the list, which opens its own page in the list's place. */
 function BotConnectorEntryRow({
   bot,
-  entry
+  entry,
+  readOnly
 }: {
   bot: Bot
   entry: BotConnectorEntry
+  readOnly: boolean
 }): React.JSX.Element {
   const rowKey = botConnectorRowKey(bot, entry.key)
   return (
     <BotConnectorRowKey.Provider value={rowKey}>
-      <BotConnectorEntryCard bot={bot} entry={entry} />
+      <BotConnectorEntryCard bot={bot} entry={entry} readOnly={readOnly} />
     </BotConnectorRowKey.Provider>
   )
 }
 
 function BotConnectorEntryCard({
   bot,
-  entry
+  entry,
+  readOnly
 }: {
   bot: Bot
   entry: BotConnectorEntry
+  readOnly: boolean
 }): React.JSX.Element | null {
   const { title } = entry
   switch (entry.kind) {
@@ -65,6 +72,8 @@ function BotConnectorEntryCard({
       return <BotDiscordCard bot={bot} server={entry.discord} title={title} />
     case 'github':
       return <BotGitHubCard bot={bot} installation={entry.installation} title={title} />
+    case 'feishu':
+      return <BotFeishuConnectorCard bot={bot} title={title} readOnly={readOnly} />
     case 'google':
       return <BotGoogleCard bot={bot} title={title} />
     case 'webhooks':
@@ -83,6 +92,47 @@ function BotConnectorEntryCard({
     case 'app':
       return <BotToolAppRow bot={bot} entry={entry} title={title} />
   }
+}
+
+function BotFeishuConnectorCard({
+  bot,
+  title,
+  readOnly
+}: {
+  bot: Bot
+  title: BotConnectorEntry['title']
+  readOnly: boolean
+}): React.JSX.Element {
+  const t = useTranslate()
+  const setup = useConnectorSetup(bot)
+  return (
+    <>
+      <BotConnectorRowFrame
+        icon={<FeishuIcon className="size-4" />}
+        logo={<BotAppBrandLogo app={{ id: 'feishu' }} />}
+        name={title}
+        description={t('bots.feishu.name', 'Feishu')}
+        status={null}
+        actions={
+          readOnly
+            ? undefined
+            : {
+                update: {
+                  label: t('bots.feishu.configure', 'Configure'),
+                  onClick: () => setup.start('feishu')
+                }
+              }
+        }
+      >
+        {!readOnly ? (
+          <Button variant="outline" size="sm" onClick={() => setup.start('feishu')}>
+            {t('bots.feishu.configure', 'Configure')}
+          </Button>
+        ) : null}
+      </BotConnectorRowFrame>
+      {!readOnly ? setup.dialogs : null}
+    </>
+  )
 }
 
 /** The bot page's Connectors tab when the bot has none: what they're for, and Add a connector. */
@@ -190,7 +240,12 @@ export function BotConnectorsSection({
   )
   // Keyed by host and bot too, so showing another bot gives each of its rows a fresh mount.
   const rows = entries.map((entry) => (
-    <BotConnectorEntryRow key={botConnectorRowKey(bot, entry.key)} bot={bot} entry={entry} />
+    <BotConnectorEntryRow
+      key={botConnectorRowKey(bot, entry.key)}
+      bot={bot}
+      entry={entry}
+      readOnly={readOnly}
+    />
   ))
   const onKeyDown = (event: React.KeyboardEvent): void => {
     // Esc from within the page (not a menu or dialog it opened, which take their own) goes back.

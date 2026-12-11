@@ -158,9 +158,12 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
     return null
   }
 
+  protected onFeishuAdmitted?: (message: AdmittedMessage) => void
+
   onChatMessageAdmitted(message: AdmittedMessage): void {
     this.externalConversations.current()?.messageAdmitted(message)
     this.externalConversations.slackMirror()?.admitted(message)
+    this.onFeishuAdmitted?.(message)
   }
 
   /** Posts the owner's Orca-typed messages to their bot chats' Slack threads; null without a store. */

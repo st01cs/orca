@@ -57,6 +57,7 @@ type UntitledEntry<Connection, Tool extends AppTool> = { key: string; needsOwner
       kind: 'github'
       /** None: GitHub as a whole, until it is linked and installed. */ installation?: ConnectorGitHubInstallation
     }
+  | { kind: 'feishu' }
   | { kind: 'google' }
   | { kind: 'webhooks' }
   | { kind: 'composio'; connection: Connection; problem: ComposioProblem }
@@ -79,6 +80,7 @@ export type BotConnectorFacts<Connection extends ComposioSignIn, Tool extends Ap
     needsOwner: boolean
     updateNeeded: boolean
   }
+  feishu?: { name: string } | null
   linearNeedsOwner: (workspace: BotLinear) => boolean
   discordNeedsOwner?: (server: BotDiscordServer) => boolean
   github: {
@@ -183,6 +185,9 @@ export function botConnectorEntries<Connection extends ComposioSignIn, Tool exte
   // People added in Slack stay listed even after the app is removed, so they can be removed too.
   if (slackApps.length === 0 && botMembersFrom(bot.members, 'slack').length > 0) {
     add({ kind: 'slack', key: 'slack', needsOwner: false }, { service: 'Slack' })
+  }
+  if (facts.feishu) {
+    add({ kind: 'feishu', key: 'feishu', needsOwner: false }, { service: facts.feishu.name })
   }
   for (const workspace of botLinearWorkspaces(bot)) {
     add(

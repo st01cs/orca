@@ -27962,7 +27962,8 @@
       "emptyNote": "让大家在 Slack、GitHub 和 Linear 中联系 {{name}}，并让它在你的 Google 及其他应用中工作",
       "add": "添加",
       "needYou_one": "{{count}} 个需要你",
-      "needYou_other": "{{count}} 个需要你"
+      "needYou_other": "{{count}} 个需要你",
+      "feishu": "通过飞书与机器人对话。"
     },
     "files": {
       "tab": "文件"
@@ -28754,7 +28755,8 @@
         "todoist": "添加、整理和完成任务",
         "zapier": "在你于 Zapier 中设置的应用里执行操作",
         "granola": "搜索会议笔记和转录",
-        "intercom": "搜索对话、联系人和文章"
+        "intercom": "搜索对话、联系人和文章",
+        "feishu": "私聊和群聊中的提及"
       },
       "mcp": {
         "adding": "正在添加 {{app}}…",
@@ -28902,6 +28904,7 @@
       "replying": "正在回复…",
       "replyingState": "正在回复",
       "kindSlack": "Slack 话题",
+      "kindFeishu": "飞书聊天",
       "kindLinear": "Linear 议题",
       "kindGithub": "GitHub 话题",
       "kindAutomation": "自动化运行",
@@ -31229,6 +31232,59 @@
           "you": "你"
         }
       }
+    },
+    "feishu": {
+      "name": "飞书",
+      "configure": "配置",
+      "state": {
+        "connecting": "连接中",
+        "connected": "已连接",
+        "reconnecting": "重新连接中",
+        "failed": "连接失败",
+        "stopped": "已停止"
+      },
+      "uncertainError": "回复可能未送达，需要检查。",
+      "homeConflict": "此 Home 已绑定其他飞书私聊，或历史绑定无法确定。",
+      "deliveryFailed": "飞书消息处理失败。请检查机器人和连接。",
+      "connectionFailed": "无法连接飞书。请检查应用凭据和配置。",
+      "connectionError": "无法连接飞书。",
+      "hostUnreachable": "无法连接机器人所在的主机。",
+      "saveFailed": "无法连接。请检查应用凭据、机器人能力和主机连接。",
+      "removeFailed": "无法移除连接。",
+      "retryFailed": "无法重试回复。",
+      "userAuth": {
+        "title": "以飞书用户身份发送",
+        "description": "授权与此 Home 绑定的飞书用户，使 Orca 消息以该用户身份显示在飞书中。",
+        "ready": "用户已授权",
+        "expired": "授权已过期，请重新授权。",
+        "unbound": "用户未授权",
+        "authorize": "授权飞书用户",
+        "remove": "移除用户授权",
+        "startFailed": "无法开始飞书设备授权。",
+        "removeFailed": "无法移除飞书用户授权。",
+        "scan": "请在飞书中扫描此二维码，或打开授权链接。",
+        "qrAlt": "飞书授权二维码",
+        "cancel": "取消授权",
+        "denied": "飞书授权被拒绝。",
+        "pollFailed": "无法检查飞书授权状态。",
+        "cancelFailed": "无法取消飞书授权。",
+        "openFailed": "无法打开授权链接。",
+        "code": "验证码",
+        "openAgain": "打开授权链接"
+      },
+      "title": "连接飞书",
+      "instructions": "创建飞书企业自建应用，启用机器人并授予消息权限。连接后，在飞书控制台选择长连接，订阅 im.message.receive_v1 事件并发布应用。",
+      "appId": "应用 ID",
+      "appSecret": "应用密钥",
+      "allowedUsers": "允许使用的用户 open ID",
+      "allowedUsersHelp": "每行输入一个 open ID。飞书管理员可以通过通讯录 API 获取用户在此应用中的 open ID。只有这些用户可以使用机器人。在群聊中，用户还必须提及机器人。",
+      "connection": "连接状态：{{state}}",
+      "uncertainWarning": "重试状态未知的回复可能导致重复发送。请先检查飞书消息。",
+      "retryUncertain": "重试状态未知的回复",
+      "disconnect": "断开连接",
+      "saving": "保存中…",
+      "save": "保存",
+      "connect": "连接"
     }
   },
   "speechModelUpdate": {

@@ -66,6 +66,7 @@ export const CONNECTOR_LEAVE_THREAD_METHOD = defineMethod({
     if (!runtime.getConnectorCloud()?.cloudFeatures()?.has(CONNECTOR_CLOUD_MENTIONED_FEATURE)) {
       throw new ConnectorActError('leave_unavailable', LEAVE_THREAD_REFUSALS.leave_unavailable)
     }
+    const cloudKey = { source: 'slack' as const, externalId: key.externalId }
     const store = runtime.requireStore()
     const thread = readThreadMute(store, key)
     if (!thread || thread === 'not_bot' || thread.botId !== bot.id) {
@@ -79,14 +80,14 @@ export const CONNECTOR_LEAVE_THREAD_METHOD = defineMethod({
     // Answered only once it is on disk: a leave still saving, or one whose save's outcome was
     // unknown, is saved again first.
     if (thread.muted && thread.leaveLine === turnId) {
-      await alreadyLeft(store, key, turnId)
+      await alreadyLeft(store, cloudKey, turnId)
       return { ok: true as const, already: true as const }
     }
     // Replies arriving from now on wait for this leave to save or be refused, so none slips past it
     // while its turn is read or it waits in the thread's queue.
     const release = reserveThreadMuteSave(key)
     try {
-      await leaveFrom(runtime, sessionId, key, turnId, seam, store)
+      await leaveFrom(runtime, sessionId, cloudKey, turnId, seam, store)
     } finally {
       release()
     }

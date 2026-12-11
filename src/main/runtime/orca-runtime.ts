@@ -1,3 +1,4 @@
+import { createFeishuLifecycle } from '../feishu/feishu-lifecycle'
 import { announceAgentCliUpdatesFinished } from '../agent-cli-update/agent-cli-update-events'
 import type { AgentMessageSource } from '../../shared/agent-session/journal/agent-session-message-source'
 import { chatMailPlace } from '../external-conversations/external-conversation-links'
@@ -213,10 +214,14 @@ class OrcaRuntimeService extends OrcaRuntimeWithClosedTabReopen {
     announceAgentCliUpdatesFinished((event) => this.emitClientEvent(event))
     this.botSessions = botSessionHooks(this)
     this.botChatTreeIndex = runtimeBotChatTreeIndex(this)
+    this.onFeishuAdmitted = (message) => this.feishuLifecycle.current()?.admitted(message)
     watchPairedServerAskListening(this, this.store?.onSettingsChanged?.bind(this.store))
     this.automation.botChat = botGroups.withGroupRoomChats(this, this.automation.botChat)
     syncPRAutoRefreshCadence(this.store)
   }
+
+  private readonly feishuLifecycle = createFeishuLifecycle(this)
+  readonly getFeishuService = this.feishuLifecycle.get
 
   private readonly structuredAgentAvailability = new LazyStructuredAgentAvailability(
     () => this.store,
@@ -259,6 +264,7 @@ class OrcaRuntimeService extends OrcaRuntimeWithClosedTabReopen {
   /** Startup settled; opening still waits for a launch-capable client. */
   noteAgentLaunchStartupSettled(): void {
     this.agentLaunchRecordWarmup.startupSettled()
+    void this.feishuLifecycle.restore()
     // Retry only: watches are admitted by the host's serving milestone, which this timer can precede.
     this.startPullRequestWatches()
   }
