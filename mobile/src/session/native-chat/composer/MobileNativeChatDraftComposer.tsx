@@ -1,5 +1,6 @@
-import { useMemo } from 'react'
-import { Text, View } from 'react-native'
+import { useSessionKeyboardFocus } from '../../use-session-keyboard-focus'
+import { useMemo, useRef } from 'react'
+import { Text, View, type TextInputInstance } from 'react-native'
 import { structuredAgentSessionComposerSnapshot } from '#shared/agent-session/options/permissions/agent-session-interaction-mode'
 import { useThemedStyles } from '../../../theme/themed-styles'
 import { stylesSheet } from '../mobile-native-chat-view-styles'
@@ -28,12 +29,17 @@ function useMobileNativeChatDraftSessionOptions(
 }
 
 export function MobileNativeChatDraftComposer({
+  hidden,
   draftKey,
   readOnly,
   ...props
 }: Omit<MobileNativeChatComposerProps, 'value'> & {
+  hidden: boolean
   draftKey: string | null
 }): React.JSX.Element {
+  const fallback = useRef<TextInputInstance>(null)
+  const inputRef = props.inputRef ?? fallback
+  useSessionKeyboardFocus(inputRef, hidden || readOnly ? null : props.sendSurfaceId)
   const t = useMobileTranslation()
   const styles = useThemedStyles(stylesSheet)
   const hint = readOnly
@@ -50,6 +56,7 @@ export function MobileNativeChatDraftComposer({
       ) : null}
       <MobileNativeChatComposer
         {...props}
+        inputRef={inputRef}
         sessionOptions={sessionOptions}
         value={draft}
         readOnly={readOnly}

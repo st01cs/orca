@@ -441,6 +441,7 @@ internal class MobileWebShellDocument(private val context: Context) {
       view.visibility = View.VISIBLE
       // Remove history so the page cannot return to a replaced document.
       view.clearHistory()
+      (view as? MobileWebShellSelectionView)?.publishKeyboard()
       emit(loadState.finished())
     }
 

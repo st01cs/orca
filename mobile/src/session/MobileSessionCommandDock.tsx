@@ -1,3 +1,4 @@
+import { useSessionKeyboardFocus } from './use-session-keyboard-focus'
 import type { MobileSessionGroups } from './mobile-session-groups'
 import { useContext, useLayoutEffect, useRef, type ReactNode } from 'react'
 import {
@@ -129,6 +130,10 @@ export function MobileSessionCommandDock({
     handleDictationPressOut
   } = controller.dictationControls
   const { isAttaching, isAttachmentBusy, attachImage } = controller.attachments
+  useSessionKeyboardFocus(
+    controller.liveInput.liveInputRef,
+    dockShown && canSend ? controller.tabState.activeHandle : null
+  )
   if (!dockShown) {
     return null
   }

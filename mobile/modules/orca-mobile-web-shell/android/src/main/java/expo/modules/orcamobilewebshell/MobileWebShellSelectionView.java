@@ -2,8 +2,10 @@ package expo.modules.orcamobilewebshell;
 
 import android.content.Context;
 import android.graphics.Rect;
+import android.hardware.input.InputManager;
 import android.text.InputType;
 import android.view.ActionMode;
+import android.view.InputDevice;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -11,7 +13,8 @@ import android.webkit.WebView;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 
-final class MobileWebShellSelectionView extends WebView {
+final class MobileWebShellSelectionView extends WebView implements InputManager.InputDeviceListener {
+  private final InputManager inputs;
   private int activeSelections;
   private int previousLayerType;
   private boolean editing;
@@ -19,6 +22,41 @@ final class MobileWebShellSelectionView extends WebView {
 
   MobileWebShellSelectionView(Context context) {
     super(context);
+    inputs = context.getSystemService(InputManager.class);
+  }
+
+  @Override
+  protected void onAttachedToWindow() {
+    super.onAttachedToWindow();
+    inputs.registerInputDeviceListener(this, getHandler());
+    publishKeyboard();
+  }
+
+  @Override
+  protected void onDetachedFromWindow() {
+    inputs.unregisterInputDeviceListener(this);
+    super.onDetachedFromWindow();
+  }
+
+  @Override public void onInputDeviceAdded(int id) { publishKeyboard(); }
+  @Override public void onInputDeviceChanged(int id) { publishKeyboard(); }
+  @Override public void onInputDeviceRemoved(int id) { publishKeyboard(); }
+
+  private boolean hasKeyboard() {
+    for (int id : inputs.getInputDeviceIds()) {
+      InputDevice device = inputs.getInputDevice(id);
+      if (device != null && !device.isVirtual()
+          && device.getKeyboardType() == InputDevice.KEYBOARD_TYPE_ALPHABETIC) return true;
+    }
+    return false;
+  }
+
+  // A preloaded document can finish before attachment or before React subscribes.
+  void publishKeyboard() {
+    if (!isAttachedToWindow()) return;
+    evaluateJavascript("(() => {const root = document.documentElement; const value = '" + hasKeyboard()
+        + "'; if (!root || root.dataset.orcaKeyboard === value) return;"
+        + "root.dataset.orcaKeyboard = value; window.dispatchEvent(new Event('orca-keyboard'));})()", null);
   }
 
   @Override

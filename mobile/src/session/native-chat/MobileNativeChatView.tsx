@@ -379,6 +379,7 @@ export function MobileNativeChatView({
     <MobileNativeChatEmptyStateView copy={emptyState} onRetry={onRetryRead} />
   ) : null
 
+  const composerHidden = promptOwnsInput || offlineQueue.composerHidden
   // The queue sits above a shown prompt card in a closed box, rather than tucking into the composer.
   const lowerContent = (
     <>
@@ -404,12 +405,10 @@ export function MobileNativeChatView({
         {...{ permission, onRespondPermission, question, onAnswerQuestion, onCollapsePrompt }}
         {...{ questionAttachTo, onAnswerInTerminal, notice, collapsedPrompt: collapsed }}
       />
-      <MobileNativeChatComposerSlot
-        hidden={promptOwnsInput || offlineQueue.composerHidden}
-        readOnly={member}
-      >
+      <MobileNativeChatComposerSlot hidden={composerHidden} readOnly={member}>
         {questionAnswer.strip}
         <MobileNativeChatDraftComposer
+          hidden={composerHidden}
           draftScopeKey={composerScopeKey}
           structured={structuredActivityUi ? structured : null}
           {...{ draftKey, sendSurfaceId, readOnly: member }}
